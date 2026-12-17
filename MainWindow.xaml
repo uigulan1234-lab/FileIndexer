@@ -1,0 +1,134 @@
+<Window x:Class="FileIndexer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FileIndexer — Индексация папок и быстрый поиск"
+        Height="720" Width="1150"
+        MinHeight="520" MinWidth="800">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Vertical" Margin="0,0,10,0">
+                    <Button x:Name="AddFolderBtn" Content="Добавить папку…" Padding="10,5" Margin="0,0,0,4" Click="AddFolderBtn_Click" />
+                    <Button x:Name="ClearFoldersBtn" Content="Очистить список" Padding="10,4" Click="ClearFoldersBtn_Click" />
+                </StackPanel>
+
+                <ListBox x:Name="FoldersListBox" Grid.Column="1" Height="64" Margin="0,0,10,0" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Button x:Name="IndexBtn" Content="Индексировать" Padding="12,6" Margin="0,0,6,0" Click="IndexBtn_Click" />
+                    <Button x:Name="CancelBtn" Content="Отмена" Padding="12,6" IsEnabled="False" Click="CancelBtn_Click" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                    <ProgressBar x:Name="ScanProgressBar" Height="18" IsIndeterminate="False" Margin="0,0,0,4" />
+                    <TextBlock x:Name="CurrentPathText" Text="Готово к работе" TextTrimming="CharacterEllipsis" Foreground="#4B5563" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="Имя файла:" FontSize="11" Foreground="#4B5563" />
+                    <TextBox x:Name="NameSearchBox" Width="180" Padding="4" TextChanged="SearchInput_Changed" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="В содержимом (текст):" FontSize="11" Foreground="#4B5563" />
+                    <TextBox x:Name="ContentSearchBox" Width="180" Padding="4" TextChanged="SearchInput_Changed" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="Категория:" FontSize="11" Foreground="#4B5563" />
+                    <ComboBox x:Name="CategoryComboBox" Width="130" Padding="4" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="All" Tag="All" IsSelected="True" />
+                        <ComboBoxItem Content="Изображения" Tag="Image" />
+                        <ComboBoxItem Content="Аудио" Tag="Audio" />
+                        <ComboBoxItem Content="Видео" Tag="Video" />
+                        <ComboBoxItem Content="Текст" Tag="Text" />
+                        <ComboBoxItem Content="Архивы" Tag="Archive" />
+                        <ComboBoxItem Content="Прочее" Tag="Other" />
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="Расширение:" FontSize="11" Foreground="#4B5563" />
+                    <TextBox x:Name="ExtensionBox" Width="85" Padding="4" TextChanged="SearchInput_Changed" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="Мин. размер (КБ):" FontSize="11" Foreground="#4B5563" />
+                    <TextBox x:Name="MinSizeKbBox" Width="105" Padding="4" TextChanged="SearchInput_Changed" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4">
+                    <TextBlock Text="Сортировка:" FontSize="11" Foreground="#4B5563" />
+                    <ComboBox x:Name="SortComboBox" Width="130" Padding="4" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Имя" Tag="Name" IsSelected="True" />
+                        <ComboBoxItem Content="Размер" Tag="Size" />
+                        <ComboBoxItem Content="Дата изменения" Tag="Modified" />
+                    </ComboBox>
+                </StackPanel>
+
+                <CheckBox x:Name="DescCheckBox" Content="По убыванию" VerticalAlignment="Bottom" Margin="0,0,0,8" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="420" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="2*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="ResultsGrid"
+                      Grid.Column="0"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      SelectionChanged="ResultsGrid_SelectionChanged"
+                      MouseDoubleClick="ResultsGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="180" />
+                    <DataGridTextColumn Header="Размер" Binding="{Binding SizeHuman}" Width="95" />
+                    <DataGridTextColumn Header="Изменён" Binding="{Binding Modified, StringFormat=g}" Width="135" />
+                    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="95" />
+                    <DataGridTextColumn Header="Путь" Binding="{Binding FullPath}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" />
+
+            <Border Grid.Column="2" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6">
+                <ContentControl x:Name="PreviewHost">
+                    <TextBlock Text="Выберите файл для просмотра превью"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="#6B7280" />
+                </ContentControl>
+            </Border>
+        </Grid>
+
+        <StatusBar Grid.Row="3" Margin="0,8,0,0">
+            <StatusBarItem x:Name="IndexCountStatus">Файлов в индексе: 0</StatusBarItem>
+            <Separator />
+            <StatusBarItem x:Name="LastScanStatus">Последняя индексация: —</StatusBarItem>
+            <Separator />
+            <StatusBarItem x:Name="SearchTimeStatus">Время поиска: 0 мс</StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
